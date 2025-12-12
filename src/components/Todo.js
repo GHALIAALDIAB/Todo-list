@@ -8,120 +8,37 @@ import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined
 import IconButton from "@mui/material/IconButton";
 import ModeEditOutlineOutlinedIcon from "@mui/icons-material/ModeEditOutlineOutlined";
 import { useContext, useState } from "react";
-import { TodosContext } from "../contexts/todosContext";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  TextField,
-} from "@mui/material";
+import { useTodosDispatch } from "../contexts/todosContext";
+import { ToastContext } from "../contexts/ToastContext";
+import { type } from "@testing-library/user-event/dist/type";
 
-export default function Todo({ todo }) {
-  const [showDeletDialog, setshowDeletDialog] = useState(false);
-  const [showupdateDialog, setshowupdateDialog] = useState(false);
+
+export default function Todo({ todo, showDelete, showupdate }) {
   const [updatedTodo, setupdatedTodo] = useState({ title: "", details: "" });
-  const { todos, setTodos } = useContext(TodosContext);
+  const dispatch = useTodosDispatch();
+  const { ShowHideToast } = useContext(ToastContext)
+
 
   function handleCheckClick() {
-    const updatedTodos = todos.map((t) =>
-      t.id === todo.id ? { ...t, isCompleted: !t.isCompleted } : t
-    );
-    setTodos(updatedTodos);
-    localStorage.setItem("todos", JSON.stringify(updatedTodos));
+    dispatch({ type: "toggledCompleted", payload: todo })
+    ShowHideToast("تم التعديل بنجاح")
   }
 
   function handleDeletClick() {
-    setshowDeletDialog(true);
-  }
-  function handleDeletDialogClose() {
-    setshowDeletDialog(false);
-  }
-  function handleupdateClose() {
-    setshowupdateDialog(false);
-  }
-  function handleDeletConfirm() {
-    const updatedTodos = todos.filter((t) => t.id !== todo.id);
-    setTodos(updatedTodos);
-    setshowDeletDialog(false);
-    localStorage.setItem("todos", JSON.stringify(updatedTodos));
-  }
-
-  function handleUpdateConfirm() {
-    const updatedTodos = todos.map((t) =>
-      t.id === todo.id
-        ? { ...t, title: updatedTodo.title, details: updatedTodo.details }
-        : t
-    );
-    setTodos(updatedTodos);
-    setshowupdateDialog(false);
-    localStorage.setItem("todos", JSON.stringify(updatedTodos));
+    showDelete(todo);
   }
 
   function handleUpdateClick() {
     setupdatedTodo({ title: todo.title, details: todo.details });
-    setshowupdateDialog(true);
+    showupdate(todo)
   }
 
   return (
     <>
       {/* Dialog الحذف */}
-      <Dialog
-        style={{ direction: "rtl" }}
-        open={showDeletDialog}
-        onClose={handleDeletDialogClose}
-      >
-        <DialogTitle>هل أنت متأكد من رغبتك في حذف المهمة؟</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            لا يمكنك التراجع عن الحذف بعد تأكيده
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button color="error" onClick={handleDeletConfirm}>
-            حذف
-          </Button>
-          <Button onClick={handleDeletDialogClose}>إلغاء</Button>
-        </DialogActions>
-      </Dialog>
+
 
       {/* Dialog التعديل */}
-      <Dialog open={showupdateDialog} onClose={handleupdateClose}>
-        <DialogTitle>تعديل المهمة</DialogTitle>
-        <DialogContent>
-          <form>
-            <TextField
-              autoFocus
-              required
-              margin="dense"
-              label="عنوان المهمة"
-              fullWidth
-              variant="outlined"
-              value={updatedTodo.title}
-              onChange={(e) =>
-                setupdatedTodo({ ...updatedTodo, title: e.target.value })
-              }
-            />
-            <TextField
-              margin="dense"
-              label="التفاصيل"
-              fullWidth
-              variant="outlined"
-              value={updatedTodo.details}
-              onChange={(e) =>
-                setupdatedTodo({ ...updatedTodo, details: e.target.value })
-              }
-            />
-          </form>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleupdateClose}>إغلاق</Button>
-          <Button variant="contained" onClick={handleUpdateConfirm}>
-            تأكيد
-          </Button>
-        </DialogActions>
-      </Dialog>
 
       {/* البطاقة */}
       <Card
